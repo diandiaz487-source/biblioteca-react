@@ -1,0 +1,266 @@
+:root {
+  font-family:
+    Inter, Arial, Helvetica, sans-serif;
+  background-color: #fff6fa;
+  color: #212529;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #fff6fa;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+/* ============================
+   LOGIN Y REGISTRO
+============================ */
+
+.auth-page {
+  min-height: 100vh;
+  padding: 40px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      135deg,
+      #ffacd0 0%,
+      #ffd9e8 48%,
+      #fff7fb 100%
+    );
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 38px;
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.96);
+  border: none;
+  border-radius: 28px;
+}
+
+.auth-icon {
+  font-size: 54px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.auth-title {
+  color: #d63384;
+  font-size: 32px;
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+
+.auth-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #d63384;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  color: #a91f64;
+}
+
+.auth-decoration {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(214, 51, 132, 0.13);
+}
+
+.auth-circle-one {
+  width: 340px;
+  height: 340px;
+  top: -120px;
+  left: -90px;
+}
+
+.auth-circle-two {
+  width: 430px;
+  height: 430px;
+  right: -160px;
+  bottom: -170px;
+}
+
+/* ============================
+   DASHBOARD
+============================ */
+
+.barra-principal {
+  background-color: #d63384;
+  padding: 15px 0;
+  box-shadow:
+    0 4px 18px rgba(110, 20, 66, 0.18);
+}
+
+.titulo-principal {
+  color: #d63384;
+  text-align: center;
+  margin-top: 12px;
+  font-weight: 750;
+}
+
+.tarjeta-resumen {
+  min-height: 150px;
+  border: none;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  background:
+    linear-gradient(
+      145deg,
+      #ffffff,
+      #fff8fb
+    );
+}
+
+.numero-resumen {
+  color: #d63384;
+  font-size: 42px;
+  font-weight: 750;
+  margin: 10px 0 0;
+}
+
+.card {
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 15px 20px;
+  font-weight: 700;
+}
+
+.encabezado-rosa {
+  color: white;
+  background-color: #d63384;
+}
+
+.encabezado-verde {
+  color: white;
+  background-color: #198754;
+}
+
+.encabezado-amarillo {
+  color: #212529;
+  background-color: #ffc107;
+}
+
+.boton-rosa {
+  color: white;
+  background-color: #d63384;
+  border-color: #d63384;
+}
+
+.boton-rosa:hover,
+.boton-rosa:focus {
+  color: white;
+  background-color: #b92770;
+  border-color: #b92770;
+}
+
+.boton-rosa:disabled {
+  color: white;
+  background-color: #df78ab;
+  border-color: #df78ab;
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid #f1a8c8;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #d63384;
+  box-shadow:
+    0 0 0 0.2rem
+    rgba(214, 51, 132, 0.17);
+}
+
+.form-label {
+  color: #78214d;
+  font-weight: 600;
+}
+
+.acciones {
+  display: flex;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.alert {
+  border-radius: 12px;
+}
+
+.btn {
+  border-radius: 9px;
+}
+
+table {
+  margin-bottom: 0;
+}
+
+th {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .barra-principal .container {
+    gap: 10px;
+  }
+
+  .titulo-principal {
+    font-size: 28px;
+  }
+
+  .acciones {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 576px) {
+  .auth-page {
+    padding: 22px 14px;
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .auth-title {
+    font-size: 27px;
+  }
+
+  .barra-principal .container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
