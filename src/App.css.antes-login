@@ -1,0 +1,119 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #fff5fa;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #fff5fa;
+}
+
+.barra-principal {
+  background-color: #d63384;
+  padding: 16px 0;
+}
+
+.titulo-principal {
+  color: #d63384;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.tarjeta-resumen {
+  border: none;
+  border-radius: 20px;
+  min-height: 150px;
+  display: flex;
+  justify-content: center;
+}
+
+.numero-resumen {
+  color: #d63384;
+  font-size: 42px;
+  font-weight: bold;
+  margin: 10px 0 0;
+}
+
+.boton-rosa {
+  color: white;
+  background-color: #d63384;
+  border-color: #d63384;
+}
+
+.boton-rosa:hover {
+  color: white;
+  background-color: #b92770;
+  border-color: #b92770;
+}
+
+.card {
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.card-header {
+  font-weight: bold;
+  padding: 15px 20px;
+}
+
+.encabezado-rosa {
+  color: white;
+  background-color: #d63384;
+}
+
+.encabezado-verde {
+  color: white;
+  background-color: #198754;
+}
+
+.encabezado-amarillo {
+  color: #212529;
+  background-color: #ffc107;
+}
+
+table {
+  margin-bottom: 0;
+}
+
+th {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .barra-principal .container {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .titulo-principal {
+    font-size: 28px;
+  }
+}
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid #f2a8c8;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #d63384;
+  box-shadow: 0 0 0 0.2rem rgba(214, 51, 132, 0.18);
+}
+
+.acciones {
+  display: flex;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.alert {
+  border-radius: 12px;
+}
+
+button {
+  border-radius: 9px !important;
+}

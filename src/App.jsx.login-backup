@@ -1,0 +1,961 @@
+import { useEffect, useState } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "./App.css";
+
+const API_USUARIOS = "http://173.255.215.232:3001/usuarios";
+const API_AUTORES = "http://173.255.215.232:3002/autores";
+const API_LIBROS = "http://173.255.215.232:3003/libros";
+
+const usuarioInicial = {
+  nombre: "",
+  apellido: "",
+  correo: "",
+  telefono: "",
+  password: ""
+};
+
+const autorInicial = {
+  nombre: "",
+  apellido: "",
+  pais: ""
+};
+
+const libroInicial = {
+  titulo: "",
+  isbn: "",
+  año: "",
+  cantidad: "",
+  autor_id: ""
+};
+
+function App() {
+  const [usuarios, setUsuarios] = useState([]);
+  const [autores, setAutores] = useState([]);
+  const [libros, setLibros] = useState([]);
+
+  const [usuarioForm, setUsuarioForm] = useState(usuarioInicial);
+  const [autorForm, setAutorForm] = useState(autorInicial);
+  const [libroForm, setLibroForm] = useState(libroInicial);
+
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [autorEditando, setAutorEditando] = useState(null);
+  const [libroEditando, setLibroEditando] = useState(null);
+
+  const [cargando, setCargando] = useState(true);
+  const [mensaje, setMensaje] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    cargarTodo();
+  }, []);
+
+  function mostrarMensaje(texto) {
+    setMensaje(texto);
+    setError("");
+
+    setTimeout(() => {
+      setMensaje("");
+    }, 3000);
+  }
+
+  function mostrarError(texto) {
+    setError(texto);
+    setMensaje("");
+  }
+
+  async function cargarTodo() {
+    try {
+      setCargando(true);
+      setError("");
+
+      await Promise.all([
+        cargarUsuarios(),
+        cargarAutores(),
+        cargarLibros()
+      ]);
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+      mostrarError("No fue posible cargar una o más APIs.");
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  async function cargarUsuarios() {
+    const respuesta = await fetch(API_USUARIOS);
+
+    if (!respuesta.ok) {
+      throw new Error("Error al consultar usuarios");
+    }
+
+    const datos = await respuesta.json();
+    setUsuarios(datos);
+  }
+
+  async function cargarAutores() {
+    const respuesta = await fetch(API_AUTORES);
+
+    if (!respuesta.ok) {
+      throw new Error("Error al consultar autores");
+    }
+
+    const datos = await respuesta.json();
+    setAutores(datos);
+  }
+
+  async function cargarLibros() {
+    const respuesta = await fetch(API_LIBROS);
+
+    if (!respuesta.ok) {
+      throw new Error("Error al consultar libros");
+    }
+
+    const datos = await respuesta.json();
+    setLibros(datos);
+  }
+
+  /* =========================
+     USUARIOS
+  ========================= */
+
+  function cambiarUsuario(evento) {
+    const { name, value } = evento.target;
+
+    setUsuarioForm({
+      ...usuarioForm,
+      [name]: value
+    });
+  }
+
+  async function guardarUsuario(evento) {
+    evento.preventDefault();
+
+    try {
+      const url = usuarioEditando
+        ? `${API_USUARIOS}/${usuarioEditando}`
+        : API_USUARIOS;
+
+      const metodo = usuarioEditando ? "PUT" : "POST";
+
+      const respuesta = await fetch(url, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(usuarioForm)
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo guardar el usuario"
+        );
+      }
+
+      mostrarMensaje(
+        usuarioEditando
+          ? "Usuario actualizado correctamente."
+          : "Usuario agregado correctamente."
+      );
+
+      cancelarEdicionUsuario();
+      await cargarUsuarios();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+      mostrarError(errorPeticion.message);
+    }
+  }
+
+  function editarUsuario(usuario) {
+    setUsuarioEditando(usuario.id);
+
+    setUsuarioForm({
+      nombre: usuario.nombre ?? "",
+      apellido: usuario.apellido ?? "",
+      correo: usuario.correo ?? "",
+      telefono: usuario.telefono ?? "",
+      password: usuario.password ?? ""
+    });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  function cancelarEdicionUsuario() {
+    setUsuarioEditando(null);
+    setUsuarioForm(usuarioInicial);
+  }
+
+  async function eliminarUsuario(id) {
+    const confirmar = window.confirm(
+      "¿Seguro que quieres eliminar este usuario?"
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    try {
+      const respuesta = await fetch(`${API_USUARIOS}/${id}`, {
+        method: "DELETE"
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo eliminar el usuario"
+        );
+      }
+
+      mostrarMensaje("Usuario eliminado correctamente.");
+      await cargarUsuarios();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+      mostrarError(errorPeticion.message);
+    }
+  }
+
+  /* =========================
+     AUTORES
+  ========================= */
+
+  function cambiarAutor(evento) {
+    const { name, value } = evento.target;
+
+    setAutorForm({
+      ...autorForm,
+      [name]: value
+    });
+  }
+
+  async function guardarAutor(evento) {
+    evento.preventDefault();
+
+    try {
+      const url = autorEditando
+        ? `${API_AUTORES}/${autorEditando}`
+        : API_AUTORES;
+
+      const metodo = autorEditando ? "PUT" : "POST";
+
+      const respuesta = await fetch(url, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(autorForm)
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo guardar el autor"
+        );
+      }
+
+      mostrarMensaje(
+        autorEditando
+          ? "Autor actualizado correctamente."
+          : "Autor agregado correctamente."
+      );
+
+      cancelarEdicionAutor();
+      await cargarAutores();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+      mostrarError(errorPeticion.message);
+    }
+  }
+
+  function editarAutor(autor) {
+    setAutorEditando(autor.id);
+
+    setAutorForm({
+      nombre: autor.nombre ?? "",
+      apellido: autor.apellido ?? "",
+      pais: autor.pais ?? ""
+    });
+  }
+
+  function cancelarEdicionAutor() {
+    setAutorEditando(null);
+    setAutorForm(autorInicial);
+  }
+
+  async function eliminarAutor(id) {
+    const confirmar = window.confirm(
+      "¿Seguro que quieres eliminar este autor?"
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    try {
+      const respuesta = await fetch(`${API_AUTORES}/${id}`, {
+        method: "DELETE"
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo eliminar el autor"
+        );
+      }
+
+      mostrarMensaje("Autor eliminado correctamente.");
+      await cargarAutores();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+
+      mostrarError(
+        "No se pudo eliminar el autor. Puede tener libros relacionados."
+      );
+    }
+  }
+
+  /* =========================
+     LIBROS
+  ========================= */
+
+  function cambiarLibro(evento) {
+    const { name, value } = evento.target;
+
+    setLibroForm({
+      ...libroForm,
+      [name]: value
+    });
+  }
+
+  async function guardarLibro(evento) {
+    evento.preventDefault();
+
+    try {
+      const url = libroEditando
+        ? `${API_LIBROS}/${libroEditando}`
+        : API_LIBROS;
+
+      const metodo = libroEditando ? "PUT" : "POST";
+
+      const datosLibro = {
+        titulo: libroForm.titulo,
+        isbn: libroForm.isbn,
+        año: Number(libroForm.año),
+        cantidad: Number(libroForm.cantidad),
+        autor_id: Number(libroForm.autor_id)
+      };
+
+      const respuesta = await fetch(url, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datosLibro)
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo guardar el libro"
+        );
+      }
+
+      mostrarMensaje(
+        libroEditando
+          ? "Libro actualizado correctamente."
+          : "Libro agregado correctamente."
+      );
+
+      cancelarEdicionLibro();
+      await cargarLibros();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+
+      mostrarError(
+        "No se pudo guardar el libro. Revisa que el Autor ID exista."
+      );
+    }
+  }
+
+  function editarLibro(libro) {
+    setLibroEditando(libro.id);
+
+    setLibroForm({
+      titulo: libro.titulo ?? "",
+      isbn: libro.isbn ?? "",
+      año: libro.año ?? "",
+      cantidad: libro.cantidad ?? "",
+      autor_id: libro.autor_id ?? ""
+    });
+  }
+
+  function cancelarEdicionLibro() {
+    setLibroEditando(null);
+    setLibroForm(libroInicial);
+  }
+
+  async function eliminarLibro(id) {
+    const confirmar = window.confirm(
+      "¿Seguro que quieres eliminar este libro?"
+    );
+
+    if (!confirmar) {
+      return;
+    }
+
+    try {
+      const respuesta = await fetch(`${API_LIBROS}/${id}`, {
+        method: "DELETE"
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          resultado.error ||
+          resultado.mensaje ||
+          "No se pudo eliminar el libro"
+        );
+      }
+
+      mostrarMensaje("Libro eliminado correctamente.");
+      await cargarLibros();
+    } catch (errorPeticion) {
+      console.error(errorPeticion);
+      mostrarError(errorPeticion.message);
+    }
+  }
+
+  return (
+    <>
+      <nav className="navbar navbar-dark barra-principal">
+        <div className="container">
+          <span className="navbar-brand fw-bold">
+            📚 Biblioteca Virtual
+          </span>
+
+          <span className="text-white">
+            React + CRUD + APIs REST
+          </span>
+        </div>
+      </nav>
+
+      <main className="container py-4">
+        <h1 className="titulo-principal">
+          Panel de administración
+        </h1>
+
+        <p className="text-center text-muted mb-4">
+          Gestión de usuarios, autores y libros
+        </p>
+
+        {mensaje && (
+          <div className="alert alert-success">
+            {mensaje}
+          </div>
+        )}
+
+        {error && (
+          <div className="alert alert-danger">
+            {error}
+          </div>
+        )}
+
+        <div className="row g-4 mb-4">
+          <div className="col-md-4">
+            <div className="card tarjeta-resumen shadow-sm">
+              <div className="card-body text-center">
+                <h5>Usuarios</h5>
+                <p className="numero-resumen">
+                  {usuarios.length}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-4">
+            <div className="card tarjeta-resumen shadow-sm">
+              <div className="card-body text-center">
+                <h5>Autores</h5>
+                <p className="numero-resumen">
+                  {autores.length}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-md-4">
+            <div className="card tarjeta-resumen shadow-sm">
+              <div className="card-body text-center">
+                <h5>Libros</h5>
+                <p className="numero-resumen">
+                  {libros.length}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-center mb-4">
+          <button
+            className="btn boton-rosa"
+            onClick={cargarTodo}
+          >
+            Actualizar información
+          </button>
+        </div>
+
+        {cargando ? (
+          <div className="text-center py-5">
+            <div className="spinner-border" />
+            <p className="mt-3">Cargando datos...</p>
+          </div>
+        ) : (
+          <>
+            {/* USUARIOS */}
+
+            <section className="card shadow-sm mb-4">
+              <div className="card-header encabezado-rosa">
+                {usuarioEditando
+                  ? "Editar usuario"
+                  : "Agregar usuario"}
+              </div>
+
+              <div className="card-body">
+                <form
+                  className="row g-3 mb-4"
+                  onSubmit={guardarUsuario}
+                >
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="nombre"
+                      className="form-control"
+                      placeholder="Nombre"
+                      value={usuarioForm.nombre}
+                      onChange={cambiarUsuario}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="apellido"
+                      className="form-control"
+                      placeholder="Apellido"
+                      value={usuarioForm.apellido}
+                      onChange={cambiarUsuario}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="email"
+                      name="correo"
+                      className="form-control"
+                      placeholder="Correo"
+                      value={usuarioForm.correo}
+                      onChange={cambiarUsuario}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="telefono"
+                      className="form-control"
+                      placeholder="Teléfono"
+                      value={usuarioForm.telefono}
+                      onChange={cambiarUsuario}
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="password"
+                      name="password"
+                      className="form-control"
+                      placeholder="Contraseña"
+                      value={usuarioForm.password}
+                      onChange={cambiarUsuario}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4 d-flex gap-2">
+                    <button
+                      type="submit"
+                      className="btn boton-rosa flex-grow-1"
+                    >
+                      {usuarioEditando
+                        ? "Actualizar"
+                        : "Agregar"}
+                    </button>
+
+                    {usuarioEditando && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={cancelarEdicionUsuario}
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                <div className="table-responsive">
+                  <table className="table table-striped table-hover">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {usuarios.map((usuario) => (
+                        <tr key={usuario.id}>
+                          <td>{usuario.id}</td>
+
+                          <td>
+                            {usuario.nombre} {usuario.apellido}
+                          </td>
+
+                          <td>{usuario.correo}</td>
+
+                          <td>
+                            {usuario.telefono || "Sin teléfono"}
+                          </td>
+
+                          <td className="acciones">
+                            <button
+                              className="btn btn-warning btn-sm"
+                              onClick={() => editarUsuario(usuario)}
+                            >
+                              Editar
+                            </button>
+
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={() =>
+                                eliminarUsuario(usuario.id)
+                              }
+                            >
+                              Eliminar
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            {/* AUTORES */}
+
+            <section className="card shadow-sm mb-4">
+              <div className="card-header encabezado-verde">
+                {autorEditando
+                  ? "Editar autor"
+                  : "Agregar autor"}
+              </div>
+
+              <div className="card-body">
+                <form
+                  className="row g-3 mb-4"
+                  onSubmit={guardarAutor}
+                >
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="nombre"
+                      className="form-control"
+                      placeholder="Nombre"
+                      value={autorForm.nombre}
+                      onChange={cambiarAutor}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="apellido"
+                      className="form-control"
+                      placeholder="Apellido"
+                      value={autorForm.apellido}
+                      onChange={cambiarAutor}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="pais"
+                      className="form-control"
+                      placeholder="País"
+                      value={autorForm.pais}
+                      onChange={cambiarAutor}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-12 d-flex gap-2">
+                    <button
+                      type="submit"
+                      className="btn btn-success"
+                    >
+                      {autorEditando
+                        ? "Actualizar autor"
+                        : "Agregar autor"}
+                    </button>
+
+                    {autorEditando && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={cancelarEdicionAutor}
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                <div className="table-responsive">
+                  <table className="table table-striped table-hover">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>País</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {autores.map((autor) => (
+                        <tr key={autor.id}>
+                          <td>{autor.id}</td>
+
+                          <td>
+                            {autor.nombre} {autor.apellido}
+                          </td>
+
+                          <td>{autor.pais}</td>
+
+                          <td className="acciones">
+                            <button
+                              className="btn btn-warning btn-sm"
+                              onClick={() => editarAutor(autor)}
+                            >
+                              Editar
+                            </button>
+
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={() =>
+                                eliminarAutor(autor.id)
+                              }
+                            >
+                              Eliminar
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            {/* LIBROS */}
+
+            <section className="card shadow-sm mb-4">
+              <div className="card-header encabezado-amarillo">
+                {libroEditando
+                  ? "Editar libro"
+                  : "Agregar libro"}
+              </div>
+
+              <div className="card-body">
+                <form
+                  className="row g-3 mb-4"
+                  onSubmit={guardarLibro}
+                >
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="titulo"
+                      className="form-control"
+                      placeholder="Título"
+                      value={libroForm.titulo}
+                      onChange={cambiarLibro}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <input
+                      type="text"
+                      name="isbn"
+                      className="form-control"
+                      placeholder="ISBN"
+                      value={libroForm.isbn}
+                      onChange={cambiarLibro}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-2">
+                    <input
+                      type="number"
+                      name="año"
+                      className="form-control"
+                      placeholder="Año"
+                      value={libroForm.año}
+                      onChange={cambiarLibro}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-2">
+                    <input
+                      type="number"
+                      name="cantidad"
+                      className="form-control"
+                      placeholder="Cantidad"
+                      value={libroForm.cantidad}
+                      onChange={cambiarLibro}
+                      required
+                    />
+                  </div>
+
+                  <div className="col-md-4">
+                    <select
+                      name="autor_id"
+                      className="form-select"
+                      value={libroForm.autor_id}
+                      onChange={cambiarLibro}
+                      required
+                    >
+                      <option value="">
+                        Selecciona un autor
+                      </option>
+
+                      {autores.map((autor) => (
+                        <option
+                          key={autor.id}
+                          value={autor.id}
+                        >
+                          {autor.id} - {autor.nombre}{" "}
+                          {autor.apellido}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="col-md-8 d-flex gap-2">
+                    <button
+                      type="submit"
+                      className="btn btn-warning"
+                    >
+                      {libroEditando
+                        ? "Actualizar libro"
+                        : "Agregar libro"}
+                    </button>
+
+                    {libroEditando && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={cancelarEdicionLibro}
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+                </form>
+
+                <div className="table-responsive">
+                  <table className="table table-striped table-hover">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>ISBN</th>
+                        <th>Año</th>
+                        <th>Cantidad</th>
+                        <th>Autor ID</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {libros.map((libro) => (
+                        <tr key={libro.id}>
+                          <td>{libro.id}</td>
+                          <td>{libro.titulo}</td>
+                          <td>{libro.isbn}</td>
+                          <td>{libro.año}</td>
+                          <td>{libro.cantidad}</td>
+                          <td>{libro.autor_id}</td>
+
+                          <td className="acciones">
+                            <button
+                              className="btn btn-warning btn-sm"
+                              onClick={() => editarLibro(libro)}
+                            >
+                              Editar
+                            </button>
+
+                            <button
+                              className="btn btn-danger btn-sm"
+                              onClick={() =>
+                                eliminarLibro(libro.id)
+                              }
+                            >
+                              Eliminar
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    </>
+  );
+}
+
+export default App;
